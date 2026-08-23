@@ -1,8 +1,9 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Users, GitBranch, Settings, LogOut, Bot, Plug, FileText, BarChart3, ShieldCheck, BrainCircuit, Send, ListOrdered } from "lucide-react";
+import { LayoutDashboard, Inbox, Users, GitBranch, Settings, LogOut, Bot, Plug, FileText, BarChart3, ShieldCheck, BrainCircuit, Send, ListOrdered, Building2 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
+import { useIsPlatformAdmin } from "@/hooks/use-platform-admin";
 
 export const Route = createFileRoute("/app")({ component: AppLayout });
 
@@ -20,6 +21,7 @@ const NAV = [
   { to: "/app/admin", label: "Admin", icon: ShieldCheck },
   { to: "/app/settings", label: "Configurações", icon: Settings },
 ] as const;
+
 
 function AppLayout() {
   const navigate = useNavigate();
