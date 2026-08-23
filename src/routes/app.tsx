@@ -1,8 +1,9 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Users, GitBranch, Settings, LogOut, Bot, Plug, FileText, BarChart3, ShieldCheck, BrainCircuit, Send, ListOrdered } from "lucide-react";
+import { LayoutDashboard, Inbox, Users, GitBranch, Settings, LogOut, Bot, Plug, FileText, BarChart3, ShieldCheck, BrainCircuit, Send, ListOrdered, Building2 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
+import { useIsPlatformAdmin } from "@/hooks/use-platform-admin";
 
 export const Route = createFileRoute("/app")({ component: AppLayout });
 
@@ -21,11 +22,14 @@ const NAV = [
   { to: "/app/settings", label: "Configurações", icon: Settings },
 ] as const;
 
+
 function AppLayout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
+  const { data: isPlatformAdmin } = useIsPlatformAdmin();
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -65,7 +69,18 @@ function AppLayout() {
               </Link>
             );
           })}
+          {isPlatformAdmin && (
+            <Link to="/app/platform"
+              className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition ${
+                pathname.startsWith("/app/platform")
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+              }`}>
+              <Building2 className="h-4 w-4" /> Plataforma
+            </Link>
+          )}
         </nav>
+
         <div className="absolute bottom-0 w-60 border-t border-sidebar-border p-3">
           <div className="mb-2 px-2 text-xs text-sidebar-foreground/60 truncate">{user.email}</div>
           <button

@@ -21,6 +21,7 @@ import { Route as AppTrainingRouteImport } from './routes/app.training'
 import { Route as AppTemplatesRouteImport } from './routes/app.templates'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppQueueRouteImport } from './routes/app.queue'
+import { Route as AppPlatformRouteImport } from './routes/app.platform'
 import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
 import { Route as AppInboxRouteImport } from './routes/app.inbox'
 import { Route as AppFunnelsRouteImport } from './routes/app.funnels'
@@ -102,6 +103,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
 const AppQueueRoute = AppQueueRouteImport.update({
   id: '/queue',
   path: '/queue',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlatformRoute = AppPlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
   getParentRoute: () => AppRoute,
 } as any)
 const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/app/funnels': typeof AppFunnelsRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/integrations': typeof AppIntegrationsRoute
+  '/app/platform': typeof AppPlatformRoute
   '/app/queue': typeof AppQueueRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/templates': typeof AppTemplatesRoute
@@ -272,6 +279,7 @@ export interface FileRoutesByTo {
   '/app/funnels': typeof AppFunnelsRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/integrations': typeof AppIntegrationsRoute
+  '/app/platform': typeof AppPlatformRoute
   '/app/queue': typeof AppQueueRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/templates': typeof AppTemplatesRoute
@@ -309,6 +317,7 @@ export interface FileRoutesById {
   '/app/funnels': typeof AppFunnelsRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/integrations': typeof AppIntegrationsRoute
+  '/app/platform': typeof AppPlatformRoute
   '/app/queue': typeof AppQueueRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/templates': typeof AppTemplatesRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
     | '/app/funnels'
     | '/app/inbox'
     | '/app/integrations'
+    | '/app/platform'
     | '/app/queue'
     | '/app/settings'
     | '/app/templates'
@@ -383,6 +393,7 @@ export interface FileRouteTypes {
     | '/app/funnels'
     | '/app/inbox'
     | '/app/integrations'
+    | '/app/platform'
     | '/app/queue'
     | '/app/settings'
     | '/app/templates'
@@ -419,6 +430,7 @@ export interface FileRouteTypes {
     | '/app/funnels'
     | '/app/inbox'
     | '/app/integrations'
+    | '/app/platform'
     | '/app/queue'
     | '/app/settings'
     | '/app/templates'
@@ -550,6 +562,13 @@ declare module '@tanstack/react-router' {
       path: '/queue'
       fullPath: '/app/queue'
       preLoaderRoute: typeof AppQueueRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/platform': {
+      id: '/app/platform'
+      path: '/platform'
+      fullPath: '/app/platform'
+      preLoaderRoute: typeof AppPlatformRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/integrations': {
@@ -718,6 +737,7 @@ interface AppRouteChildren {
   AppFunnelsRoute: typeof AppFunnelsRoute
   AppInboxRoute: typeof AppInboxRoute
   AppIntegrationsRoute: typeof AppIntegrationsRoute
+  AppPlatformRoute: typeof AppPlatformRoute
   AppQueueRoute: typeof AppQueueRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
@@ -733,6 +753,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFunnelsRoute: AppFunnelsRoute,
   AppInboxRoute: AppInboxRoute,
   AppIntegrationsRoute: AppIntegrationsRoute,
+  AppPlatformRoute: AppPlatformRoute,
   AppQueueRoute: AppQueueRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTemplatesRoute: AppTemplatesRoute,
@@ -768,3 +789,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
