@@ -28,6 +28,8 @@ function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
+  const { data: isPlatformAdmin } = useIsPlatformAdmin();
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
