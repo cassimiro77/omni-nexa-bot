@@ -67,11 +67,12 @@ export const updatePlatformOrg = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertPlatformAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const patch: Record<string, string> = {};
-    if (data.plan) patch['plan'] = data.plan;
-    if (data.status) patch['status'] = data.status;
+    const patch: { plan?: string; status?: string } = {};
+    if (data.plan) patch.plan = data.plan;
+    if (data.status) patch.status = data.status;
     if (!Object.keys(patch).length) return { ok: true };
     const { error } = await supabaseAdmin.from("organizations").update(patch).eq("id", data.orgId);
     if (error) throw new Error(error.message);
+
     return { ok: true };
   });
